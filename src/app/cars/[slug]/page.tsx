@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { CARS } from "@/data/cars";
 import { CarDetailActions } from "@/components/CarDetailActions";
+import { RentVsOwnCalculator } from "@/components/RentVsOwnCalculator";
 
 export function generateStaticParams() {
   return CARS.map((car) => ({ slug: car.slug }));
@@ -39,7 +40,7 @@ export default async function CarDetailPage({
             Back to Explore Cars
           </Link>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[#EE1243] px-3 py-1 text-xs font-bold uppercase tracking-wider">
+            <span className="rounded-full bg-[#EFBF04] px-3 py-1 text-xs font-bold uppercase tracking-wider">
               {car.condition}
             </span>
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200">
@@ -81,7 +82,7 @@ export default async function CarDetailPage({
 
                 <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div className="rounded-xl bg-slate-50 p-3.5">
-                    <Settings2 className="h-4 w-4 text-[#EE1243]" />
+                    <Settings2 className="h-4 w-4 text-[#C99A00]" />
                     <div className="mt-1 text-xs text-slate-500">
                       Transmission
                     </div>
@@ -90,7 +91,7 @@ export default async function CarDetailPage({
                     </div>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3.5">
-                    <ShieldCheck className="h-4 w-4 text-[#EE1243]" />
+                    <ShieldCheck className="h-4 w-4 text-[#C99A00]" />
                     <div className="mt-1 text-xs text-slate-500">
                       Drivetrain
                     </div>
@@ -99,19 +100,41 @@ export default async function CarDetailPage({
                     </div>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3.5">
-                    <Fuel className="h-4 w-4 text-[#EE1243]" />
+                    <Fuel className="h-4 w-4 text-[#C99A00]" />
                     <div className="mt-1 text-xs text-slate-500">Fuel Type</div>
                     <div className="font-semibold text-slate-900">
                       {car.fuelType}
                     </div>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3.5">
-                    <Gauge className="h-4 w-4 text-[#EE1243]" />
+                    <Gauge className="h-4 w-4 text-[#C99A00]" />
                     <div className="mt-1 text-xs text-slate-500">Odometer</div>
                     <div className="font-semibold text-slate-900">
                       {car.odometerKm.toLocaleString("en-AU")} km
                     </div>
                   </div>
+                </div>
+
+                <h3 className="mt-8 font-display text-lg font-bold uppercase text-slate-900">
+                  Features &amp; Mechanical Inspection
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
+                    Cert: {car.inspectionCert}
+                  </span>
+                  {car.rideshareApproved && (
+                    <span className="rounded-full bg-[#EFBF04]/20 px-3 py-1 text-xs font-bold text-amber-900">
+                      Uber / DiDi Eligible
+                    </span>
+                  )}
+                  {car.features.map((feat) => (
+                    <span
+                      key={feat}
+                      className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
+                    >
+                      {feat}
+                    </span>
+                  ))}
                 </div>
 
                 <h3 className="mt-8 font-display text-lg font-bold uppercase text-slate-900">
@@ -123,7 +146,7 @@ export default async function CarDetailPage({
                       key={h}
                       className="flex items-start gap-2 text-sm text-slate-700"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#EE1243]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C99A00]" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -151,7 +174,7 @@ export default async function CarDetailPage({
                 <div className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-600">Rent-to-Own Plan</span>
-                    <span className="font-bold text-[#EE1243]">
+                    <span className="font-bold text-[#C99A00]">
                       A${car.weeklyRentToOwnAud}/week
                     </span>
                   </div>
@@ -172,6 +195,10 @@ export default async function CarDetailPage({
                 <CarDetailActions carTitle={car.title} />
               </div>
             </div>
+          </div>
+
+          <div className="mt-10">
+            <RentVsOwnCalculator initialCar={car} compact />
           </div>
         </div>
       </section>

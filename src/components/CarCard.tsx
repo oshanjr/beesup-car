@@ -20,19 +20,26 @@ export function CarCard({ car }: { car: Car }) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <span
-            className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider shadow-sm ${
-              car.condition === "New Arrival"
-                ? "bg-[#EE1243] text-white"
-                : "bg-[#0B0E14]/85 text-white"
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-sm ${
+              car.availability === "Available"
+                ? "bg-emerald-600 text-white"
+                : car.availability === "Reserved"
+                  ? "bg-amber-500 text-slate-950"
+                  : "bg-slate-800 text-white"
             }`}
           >
-            {car.condition}
+            {car.availability}
           </span>
-          <span className="rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-800 shadow-sm">
+          <span className="rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-800 shadow-sm">
             {car.bodyType}
           </span>
+          {car.rideshareApproved && (
+            <span className="rounded-full bg-[#0B0E14]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#EFBF04] shadow-sm">
+              Uber / DiDi
+            </span>
+          )}
         </div>
         <div className="absolute bottom-3 right-3 rounded-lg bg-[#EFBF04] px-2.5 py-1 text-xs font-bold text-slate-950 shadow">
           From A${car.weeklyRentToOwnAud}/wk
@@ -42,13 +49,13 @@ export function CarCard({ car }: { car: Car }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5 text-[#EE1243]" />
+            <MapPin className="h-3.5 w-3.5 text-[#C99A00]" />
             {car.location}
           </span>
           <span>{car.fuelType}</span>
         </div>
 
-        <h3 className="mt-2 font-display text-xl font-bold uppercase tracking-wide text-slate-900 group-hover:text-[#EE1243] transition">
+        <h3 className="mt-2 font-display text-xl font-bold uppercase tracking-wide text-slate-900 group-hover:text-[#C99A00] transition">
           <Link href={`/cars/${car.slug}`}>{car.title}</Link>
         </h3>
 
@@ -86,7 +93,7 @@ export function CarCard({ car }: { car: Car }) {
           <button
             type="button"
             onClick={() => openQuote(car.title, "Rent-to-Own")}
-            className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-800 transition hover:bg-[#EE1243] hover:text-white"
+            className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-800 transition hover:bg-[#EFBF04] hover:text-[#0B0E14]"
           >
             Rent-to-Own
           </button>
@@ -94,7 +101,7 @@ export function CarCard({ car }: { car: Car }) {
 
         <Link
           href={`/cars/${car.slug}`}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B0E14] py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#EE1243]"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B0E14] py-2.5 text-xs font-bold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#EFBF04]"
         >
           More Detail
           <ArrowRight className="h-3.5 w-3.5" />

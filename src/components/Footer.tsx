@@ -2,12 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { MapPin, Phone, Mail, Send, CheckCircle2 } from "lucide-react";
 import { SITE_INFO } from "@/data/site";
 
 export function Footer() {
+  const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,13 +29,19 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
-            <Link href="/" className="inline-flex items-center gap-2">
-              <span className="font-display text-2xl font-bold uppercase tracking-wider text-white">
-                BEE<span className="text-[#EE1243]">SUP</span>
-              </span>
-              <span className="rounded bg-[#EFBF04]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#EFBF04]">
-                AU
-              </span>
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-sm"
+            >
+              <div className="relative h-11 w-32 overflow-hidden">
+                <Image
+                  src="/logo.jpg"
+                  alt="Beesup Australia"
+                  fill
+                  sizes="128px"
+                  className="scale-125 object-cover object-center"
+                />
+              </div>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-slate-400">
               {SITE_INFO.legalName} — Trusted car sales, rentals, and flexible
@@ -103,7 +116,7 @@ export function Footer() {
             </h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EE1243]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C99A00]" />
                 <span>
                   <strong className="block text-white">Dandenong</strong>
                   2 Goldlang Street, Dandenong VIC 3175
@@ -121,7 +134,7 @@ export function Footer() {
                   href={SITE_INFO.phones.primaryHref}
                   className="flex items-center gap-2.5 transition hover:text-white"
                 >
-                  <Phone className="h-4 w-4 shrink-0 text-[#EE1243]" />
+                  <Phone className="h-4 w-4 shrink-0 text-[#C99A00]" />
                   {SITE_INFO.phones.primary}
                 </a>
               </li>
@@ -159,12 +172,12 @@ export function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email address"
-                  className="w-full rounded-lg border border-slate-700 bg-[#131822] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#EE1243]"
+                  className="w-full rounded-lg border border-slate-700 bg-[#131822] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-[#EFBF04]"
                 />
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#EE1243] px-3.5 text-white transition hover:bg-[#c80d37]"
+                  className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#EFBF04] px-3.5 text-[#0B0E14] transition hover:bg-[#d9ab00]"
                 >
                   <Send className="h-4 w-4" />
                 </button>
@@ -176,9 +189,25 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {SITE_INFO.legalName}. All Rights
-            Reserved.
+            Reserved. • Developed by{" "}
+            <a
+              href="https://oshanjr.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#EFBF04] transition hover:text-white"
+            >
+              oshanjr
+            </a>
           </p>
-          <p>Car Sales, Rentals &amp; Rent-to-Own • Victoria, Australia</p>
+          <div className="flex items-center gap-4">
+            <span>Car Sales, Rentals &amp; Rent-to-Own • Victoria, Australia</span>
+            <Link
+              href="/admin"
+              className="rounded border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-[#EFBF04] hover:text-[#EFBF04]"
+            >
+              Admin Portal
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

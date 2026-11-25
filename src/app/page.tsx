@@ -7,6 +7,7 @@ import {
   FeaturedVehiclesSection,
   DealsBanner,
 } from "@/components/HomeSections";
+import { RentVsOwnCalculator } from "@/components/RentVsOwnCalculator";
 
 export default function HomePage() {
   return (
@@ -17,12 +18,12 @@ export default function HomePage() {
       <section className="bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
               Simple. Fast. Flexible.
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-900 sm:text-4xl">
               Get Your Car in{" "}
-              <span className="text-[#EE1243]">3 Easy Steps</span>
+              <span className="text-[#C99A00]">3 Easy Steps</span>
             </h2>
           </div>
 
@@ -30,9 +31,9 @@ export default function HomePage() {
             {SITE_INFO.steps.map((item) => (
               <div
                 key={item.step}
-                className="relative rounded-2xl border border-slate-200 bg-slate-50/70 p-7 transition hover:border-[#EE1243]/40 hover:bg-white hover:shadow-lg"
+                className="relative rounded-2xl border border-slate-200 bg-slate-50/70 p-7 transition hover:border-[#EFBF04]/40 hover:bg-white hover:shadow-lg"
               >
-                <span className="font-display text-5xl font-bold text-[#EE1243]/15">
+                <span className="font-display text-5xl font-bold text-[#C99A00]/15">
                   {item.step}
                 </span>
                 <h3 className="mt-2 font-display text-xl font-bold uppercase tracking-wide text-slate-900">
@@ -51,17 +52,24 @@ export default function HomePage() {
 
       <FeaturedVehiclesSection />
 
+      {/* Interactive Rent-to-Own Financial Estimator */}
+      <section className="bg-white py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RentVsOwnCalculator />
+        </div>
+      </section>
+
       {/* Why Choose Beesup */}
       <section className="bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
                 Driven by Trust. Powered by Value.
               </span>
               <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-900 sm:text-4xl">
                 Why Choose Our Car Dealer{" "}
-                <span className="text-[#EE1243]">Services</span>?
+                <span className="text-[#C99A00]">Services</span>?
               </h2>
               <p className="mt-4 text-base leading-relaxed text-slate-600">
                 At Beesup, we’re more than just a car sales and rental company —
@@ -78,7 +86,7 @@ export default function HomePage() {
                   "Friendly local support for students, families & rideshare drivers",
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#EE1243]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C99A00]" />
                     <span>{point}</span>
                   </li>
                 ))}
@@ -87,7 +95,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/about-us"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B0E14] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#EE1243]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B0E14] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#EFBF04]"
                 >
                   About Beesup Australia
                   <ArrowRight className="h-4 w-4" />
@@ -101,7 +109,7 @@ export default function HomePage() {
                   key={stat.label}
                   className={`rounded-2xl p-6 ${
                     idx === 0
-                      ? "bg-[#EE1243] text-white"
+                      ? "bg-[#EFBF04] text-[#0B0E14]"
                       : idx === 3
                         ? "bg-[#0B0E14] text-white"
                         : "border border-slate-200 bg-slate-50 text-slate-900"
@@ -128,11 +136,11 @@ export default function HomePage() {
       <section className="bg-slate-50 py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
               Real Stories. Real Satisfaction.
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-900 sm:text-4xl">
-              Trusted by <span className="text-[#EE1243]">Satisfied</span>{" "}
+              Trusted by <span className="text-[#C99A00]">Satisfied</span>{" "}
               Melbourne Drivers
             </h2>
           </div>
@@ -163,7 +171,7 @@ export default function HomePage() {
                     {t.name}
                   </div>
                   <div className="flex items-center gap-1 text-xs text-slate-500">
-                    <MapPin className="h-3 w-3 text-[#EE1243]" />
+                    <MapPin className="h-3 w-3 text-[#C99A00]" />
                     {t.location}
                   </div>
                 </div>
@@ -176,7 +184,7 @@ export default function HomePage() {
       {/* Contact CTA */}
       <section className="bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#EE1243] to-[#b50c31] p-8 text-white shadow-xl md:flex-row md:items-center md:p-12">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#0B0E14] to-[#162033] p-8 text-white shadow-xl md:flex-row md:items-center md:p-12">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#EFBF04]">
                 <ShieldCheck className="h-4 w-4" />
@@ -193,7 +201,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/contact"
-              className="shrink-0 rounded-xl bg-white px-7 py-3.5 font-display text-sm font-bold uppercase tracking-wider text-[#EE1243] shadow transition hover:bg-[#EFBF04] hover:text-slate-950"
+              className="shrink-0 rounded-xl bg-white px-7 py-3.5 font-display text-sm font-bold uppercase tracking-wider bg-[#EFBF04] text-[#0B0E14] shadow transition hover:bg-white"
             >
               Contact Us Today
             </Link>

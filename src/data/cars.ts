@@ -7,7 +7,14 @@ export type BodyType =
   | "Wagon";
 
 export type CarCondition = "New Arrival" | "Used";
-export type CarCategory = "SUVs" | "Student Cars" | "Luxury Cars" | "Commercial" | "Daily Drivers";
+export type CarCategory =
+  | "SUVs"
+  | "Student Cars"
+  | "Luxury Cars"
+  | "Commercial"
+  | "Daily Drivers";
+export type AvailabilityStatus = "Available" | "Reserved" | "Sold";
+export type FuelType = "Petrol" | "Hybrid" | "Diesel" | "EV";
 
 export interface Car {
   slug: string;
@@ -18,9 +25,11 @@ export interface Car {
   bodyType: BodyType;
   condition: CarCondition;
   category: CarCategory;
+  availability: AvailabilityStatus;
+  rideshareApproved: boolean;
   transmission: "Automatic" | "Manual";
   drivetrain: "2WD" | "4WD" | "AWD" | "FWD";
-  fuelType: "Petrol" | "Hybrid" | "Diesel";
+  fuelType: FuelType;
   odometerKm: number;
   location: "Dandenong VIC" | "Wyndham Vale VIC";
   priceAud: number;
@@ -30,6 +39,9 @@ export interface Car {
   depositAud: number;
   featured: boolean;
   image: string;
+  gallery: string[];
+  features: string[];
+  inspectionCert: string;
   summary: string;
   highlights: string[];
 }
@@ -44,6 +56,8 @@ export const CARS: Car[] = [
     bodyType: "Sedan",
     condition: "New Arrival",
     category: "Daily Drivers",
+    availability: "Available",
+    rideshareApproved: true,
     transmission: "Automatic",
     drivetrain: "FWD",
     fuelType: "Hybrid",
@@ -57,13 +71,26 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: [
+      "Apple CarPlay",
+      "Android Auto",
+      "Reverse Camera",
+      "Toyota Safety Sense",
+      "Adaptive Cruise",
+    ],
+    inspectionCert: "VIC-RWC-2026-8841",
     summary:
-      "Ultra-efficient Australian favourite ideal for Melbourne commuting, rideshare, or family driving with Toyota Hybrid Synergy Drive.",
+      "Ultra-efficient Australian favourite ideal for Melbourne commuting, Uber/DiDi rideshare (with approved rideshare policy), or family driving with Toyota Hybrid Synergy Drive.",
     highlights: [
       "4.2L/100km combined fuel economy",
       "VicRoads RWC & full service history",
-      "Apple CarPlay, Android Auto & Toyota Safety Sense",
-      "Available for Outright Purchase or Rent-to-Own",
+      "Uber & DiDi eligible under Beesup Rideshare Plan",
+      "Available for Outright Purchase, Rental or Rent-to-Own",
     ],
   },
   {
@@ -75,6 +102,8 @@ export const CARS: Car[] = [
     bodyType: "SUV",
     condition: "Used",
     category: "SUVs",
+    availability: "Available",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "4WD",
     fuelType: "Diesel",
@@ -88,6 +117,12 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["7 Seats", "4WD Low Range", "Tow Bar", "Dual-Zone Climate", "Reverse Camera"],
+    inspectionCert: "VIC-RWC-2026-7712",
     summary:
       "Built for Victorian highways and weekend Great Ocean Road or High Country adventures. Seven-seat 4WD dependability.",
     highlights: [
@@ -106,6 +141,8 @@ export const CARS: Car[] = [
     bodyType: "Sedan",
     condition: "Used",
     category: "Luxury Cars",
+    availability: "Reserved",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "2WD",
     fuelType: "Petrol",
@@ -119,6 +156,12 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["Leather Interior", "Parking Sensors", "Dual-Zone Climate", "Alloy Wheels"],
+    inspectionCert: "VIC-RWC-2026-6504",
     summary:
       "Refined German styling and smooth automatic performance at an accessible Melbourne price point.",
     highlights: [
@@ -137,6 +180,8 @@ export const CARS: Car[] = [
     bodyType: "Sedan",
     condition: "New Arrival",
     category: "Student Cars",
+    availability: "Available",
+    rideshareApproved: true,
     transmission: "Automatic",
     drivetrain: "FWD",
     fuelType: "Petrol",
@@ -150,8 +195,14 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["Reverse Camera", "Bluetooth", "Alloy Wheels", "Cruise Control"],
+    inspectionCert: "VIC-RWC-2026-9012",
     summary:
-      "Sporty, reliable, and low-maintenance sedan—a top pick for Melbourne students and first-car buyers.",
+      "Sporty, reliable, and low-maintenance sedan—a top pick for Melbourne students, delivery drivers, and first-car buyers.",
     highlights: [
       "Reverse camera & Bluetooth connectivity",
       "Alloy wheels & rear spoiler",
@@ -168,6 +219,8 @@ export const CARS: Car[] = [
     bodyType: "Van",
     condition: "Used",
     category: "Commercial",
+    availability: "Available",
+    rideshareApproved: false,
     transmission: "Manual",
     drivetrain: "2WD",
     fuelType: "Diesel",
@@ -180,6 +233,11 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["LWB Cargo Bay", "Cargo Barrier", "Roof Racks", "Dual Sliding Doors"],
+    inspectionCert: "VIC-RWC-2026-4418",
     summary:
       "Workhorse Long Wheelbase van ready for Melbourne couriers, tradies, and small business deliveries.",
     highlights: [
@@ -198,6 +256,8 @@ export const CARS: Car[] = [
     bodyType: "Hatchback",
     condition: "Used",
     category: "Student Cars",
+    availability: "Available",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "FWD",
     fuelType: "Petrol",
@@ -210,6 +270,11 @@ export const CARS: Car[] = [
     featured: true,
     image:
       "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["6.0L/100km Economy", "Air Conditioning", "Compact Parking", "ABS Brakes"],
+    inspectionCert: "VIC-RWC-2026-3309",
     summary:
       "Compact, easy to park in Melbourne CBD, and famously cheap to fuel and insure.",
     highlights: [
@@ -228,6 +293,8 @@ export const CARS: Car[] = [
     bodyType: "Sedan",
     condition: "Used",
     category: "Luxury Cars",
+    availability: "Available",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "2WD",
     fuelType: "Petrol",
@@ -240,6 +307,11 @@ export const CARS: Car[] = [
     featured: false,
     image:
       "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["Leather Trim", "Cruise Control", "Climate Control", "Alloy Wheels"],
+    inspectionCert: "VIC-RWC-2026-2291",
     summary:
       "Classic E46 European driving dynamics with leather trim and smooth automatic transmission.",
     highlights: [
@@ -258,6 +330,8 @@ export const CARS: Car[] = [
     bodyType: "Wagon",
     condition: "Used",
     category: "SUVs",
+    availability: "Available",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "FWD",
     fuelType: "Petrol",
@@ -270,6 +344,11 @@ export const CARS: Car[] = [
     featured: false,
     image:
       "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["8 Seats", "Dual-Zone A/C", "Fold-Flat Rear Row", "Power Windows"],
+    inspectionCert: "VIC-RWC-2026-5120",
     summary:
       "Spacious 8-seat people mover built for large Melbourne families and airport transfers.",
     highlights: [
@@ -288,6 +367,8 @@ export const CARS: Car[] = [
     bodyType: "Coupe",
     condition: "Used",
     category: "Student Cars",
+    availability: "Sold",
+    rideshareApproved: false,
     transmission: "Automatic",
     drivetrain: "FWD",
     fuelType: "Petrol",
@@ -300,6 +381,11 @@ export const CARS: Car[] = [
     featured: false,
     image:
       "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["2-Door Coupe", "Power Steering", "Cold A/C", "Low Weekly Rate"],
+    inspectionCert: "VIC-RWC-2026-1988",
     summary:
       "Clean two-door coupe offering ultra-low weekly payments and dependable everyday transport.",
     highlights: [
@@ -318,6 +404,8 @@ export const CARS: Car[] = [
     bodyType: "SUV",
     condition: "New Arrival",
     category: "SUVs",
+    availability: "Available",
+    rideshareApproved: true,
     transmission: "Automatic",
     drivetrain: "AWD",
     fuelType: "Petrol",
@@ -331,12 +419,17 @@ export const CARS: Car[] = [
     featured: false,
     image:
       "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
+    ],
+    features: ["Apple CarPlay", "Android Auto", "Lane Keep Assist", "AEB Safety"],
+    inspectionCert: "VIC-RWC-2026-9340",
     summary:
       "Modern mid-size Australian family SUV with Apple CarPlay, lane-keep assist, and generous boot space.",
     highlights: [
       "8-inch touchscreen with Apple CarPlay & Android Auto",
       "Autonomous Emergency Braking & Lane Assist",
-      "Full service logbook",
+      "UberXL / DiDi eligible",
       "Flexible Rent-to-Own or Outright Buy",
     ],
   },
@@ -351,3 +444,4 @@ export const BODY_TYPES: BodyType[] = [
   "Coupe",
   "Wagon",
 ];
+export const FUEL_TYPES: FuelType[] = ["Petrol", "Hybrid", "Diesel", "EV"];

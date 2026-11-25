@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { StoreProvider } from "@/components/StoreProvider";
 import { QuoteProvider } from "@/components/QuoteProvider";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { BackToTop } from "@/components/BackToTop";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SITE_INFO } from "@/data/site";
@@ -11,6 +14,10 @@ export const metadata: Metadata = {
     template: "%s | Beesup Australia",
   },
   description: SITE_INFO.description,
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
   keywords: [
     "Beesup",
     "car sales Melbourne",
@@ -27,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-AU" className="h-full antialiased">
+    <html lang="en-AU" suppressHydrationWarning className="antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -40,12 +47,19 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-white text-slate-900">
-        <QuoteProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </QuoteProvider>
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-white text-slate-900"
+      >
+        <SmoothScroll />
+        <StoreProvider>
+          <QuoteProvider>
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <BackToTop />
+          </QuoteProvider>
+        </StoreProvider>
       </body>
     </html>
   );

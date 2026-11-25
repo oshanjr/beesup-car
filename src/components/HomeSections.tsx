@@ -7,18 +7,19 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   ArrowRight,
   Phone,
 } from "lucide-react";
-import { BODY_TYPES, BRANDS, CARS } from "@/data/cars";
+import { BODY_TYPES, BRANDS } from "@/data/cars";
 import { SITE_INFO } from "@/data/site";
 import { CarCard } from "./CarCard";
 import { useQuote } from "./QuoteProvider";
+import { useStore } from "./StoreProvider";
 
 export function HeroWithSearch() {
   const router = useRouter();
   const { openQuote } = useQuote();
+  const { siteContent } = useStore();
   const [slideIdx, setSlideIdx] = useState(0);
 
   const [condition, setCondition] = useState("");
@@ -29,12 +30,12 @@ export function HeroWithSearch() {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % SITE_INFO.heroSlides.length);
+      setSlideIdx((prev) => (prev + 1) % siteContent.heroSlides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [siteContent.heroSlides.length]);
 
-  const currentSlide = SITE_INFO.heroSlides[slideIdx];
+  const currentSlide = siteContent.heroSlides[slideIdx] ?? siteContent.heroSlides[0];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,12 +63,7 @@ export function HeroWithSearch() {
 
       <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 md:pb-24 md:pt-20 lg:px-8">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EFBF04]/40 bg-[#EFBF04]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#EFBF04]">
-            <ShieldCheck className="h-4 w-4" />
-            {currentSlide.eyebrow}
-          </div>
-
-          <h1 className="mt-5 font-display text-4xl font-bold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-4xl font-bold uppercase leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
             {currentSlide.headline}
           </h1>
 
@@ -78,7 +74,7 @@ export function HeroWithSearch() {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/explore-cars"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EE1243] px-6 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-white shadow-lg shadow-[#EE1243]/25 transition hover:bg-[#c80d37]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#EFBF04] px-6 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] shadow-lg shadow-[#EFBF04]/25 transition hover:bg-[#d9ab00]"
             >
               Explore Melbourne Fleet
               <ArrowRight className="h-4 w-4" />
@@ -116,7 +112,7 @@ export function HeroWithSearch() {
                   onClick={() => setSlideIdx(idx)}
                   aria-label={`Slide ${idx + 1}`}
                   className={`h-2 rounded-full transition-all ${
-                    idx === slideIdx ? "w-8 bg-[#EE1243]" : "w-2 bg-white/35"
+                    idx === slideIdx ? "w-8 bg-[#EFBF04]" : "w-2 bg-white/35"
                   }`}
                 />
               ))}
@@ -152,7 +148,7 @@ export function HeroWithSearch() {
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
               aria-label="Condition"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EE1243]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EFBF04]"
             >
               <option value="">All Conditions</option>
               <option value="New Arrival">New Arrivals</option>
@@ -163,7 +159,7 @@ export function HeroWithSearch() {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               aria-label="Location"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EE1243]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EFBF04]"
             >
               <option value="">All Melbourne Hubs</option>
               <option value="Dandenong VIC">Dandenong VIC</option>
@@ -174,7 +170,7 @@ export function HeroWithSearch() {
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
               aria-label="Brand"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EE1243]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EFBF04]"
             >
               <option value="">All Brands</option>
               {BRANDS.map((b) => (
@@ -188,7 +184,7 @@ export function HeroWithSearch() {
               value={bodyType}
               onChange={(e) => setBodyType(e.target.value)}
               aria-label="Body Type"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EE1243]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EFBF04]"
             >
               <option value="">All Body Types</option>
               {BODY_TYPES.map((t) => (
@@ -202,7 +198,7 @@ export function HeroWithSearch() {
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               aria-label="Max Price"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EE1243]"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-800 outline-none focus:border-[#EFBF04]"
             >
               <option value="">Any Price (AUD)</option>
               <option value="12000">Under A$12,000</option>
@@ -212,7 +208,7 @@ export function HeroWithSearch() {
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EE1243] px-5 py-3 font-display text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c80d37]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EFBF04] px-5 py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00]"
             >
               <Search className="h-4 w-4" />
               Find Now
@@ -225,23 +221,26 @@ export function HeroWithSearch() {
 }
 
 export function FeaturedVehiclesSection() {
+  const { cars } = useStore();
   const [tab, setTab] = useState<"All" | "New Arrival" | "Used">("All");
 
-  const filtered = CARS.filter((car) => {
-    if (tab === "All") return car.featured;
-    return car.condition === tab;
-  }).slice(0, 6);
+  const filtered = cars
+    .filter((car) => {
+      if (tab === "All") return car.featured;
+      return car.condition === tab;
+    })
+    .slice(0, 6);
 
   return (
     <section className="bg-slate-50 py-16 md:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
               New &amp; Top Picks
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-900 sm:text-4xl">
-              Featured <span className="text-[#EE1243]">Vehicles</span>
+              Featured <span className="text-[#C99A00]">Vehicles</span>
             </h2>
           </div>
 
@@ -253,8 +252,8 @@ export function FeaturedVehiclesSection() {
                 onClick={() => setTab(item)}
                 className={`rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
                   tab === item
-                    ? "bg-[#EE1243] text-white shadow-sm"
-                    : "bg-white text-slate-700 border border-slate-200 hover:border-[#EE1243]"
+                    ? "bg-[#EFBF04] text-[#0B0E14] shadow-sm"
+                    : "bg-white text-slate-700 border border-slate-200 hover:border-[#EFBF04]"
                 }`}
               >
                 {item === "All" ? "All Cars" : item}
@@ -287,7 +286,7 @@ export function DealsBanner() {
   const { openQuote } = useQuote();
   return (
     <section className="relative overflow-hidden bg-[#0B0E14] py-14 text-white">
-      <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#EE1243]/20 blur-3xl" />
+      <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#EFBF04]/20 blur-3xl" />
       <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#EFBF04]/15 blur-3xl" />
 
       <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
@@ -308,7 +307,7 @@ export function DealsBanner() {
           <button
             type="button"
             onClick={() => openQuote()}
-            className="rounded-xl bg-[#EE1243] px-6 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c80d37]"
+            className="rounded-xl bg-[#EFBF04] px-6 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00]"
           >
             Get a Free Quote
           </button>

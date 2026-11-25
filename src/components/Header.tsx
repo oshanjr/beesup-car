@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Phone, MapPin, Mail, ArrowUpRight } from "lucide-react";
 import { SITE_INFO } from "@/data/site";
@@ -11,6 +12,7 @@ const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
   { label: "Explore Cars", href: "/explore-cars" },
+  { label: "Apply Online", href: "/apply" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -18,6 +20,10 @@ export function Header() {
   const pathname = usePathname();
   const { openQuote } = useQuote();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
@@ -43,7 +49,7 @@ export function Header() {
               href={SITE_INFO.phones.primaryHref}
               className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#EFBF04]"
             >
-              <Phone className="h-3.5 w-3.5 text-[#EE1243]" />
+              <Phone className="h-3.5 w-3.5 text-[#C99A00]" />
               {SITE_INFO.phones.primary}
             </a>
           </div>
@@ -51,37 +57,17 @@ export function Header() {
       </div>
 
       {/* Main Navigation */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B0E14] text-[#EFBF04] shadow-sm transition group-hover:bg-[#EE1243] group-hover:text-white">
-            <svg
-              viewBox="0 0 32 32"
-              className="h-6 w-6"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 3L27 9.5V22.5L16 29L5 22.5V9.5L16 3Z"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              />
-              <path
-                d="M10 17.5L12.5 12H19.5L22 17.5M10 17.5V20.5H12.5M10 17.5H22M22 17.5V20.5H19.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <div className="leading-tight">
-            <span className="font-display text-2xl font-bold uppercase tracking-wider text-slate-900">
-              BEE<span className="text-[#EE1243]">SUP</span>
-            </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-              Australia • Cars &amp; Rentals
-            </span>
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 group">
+          <div className="relative h-12 w-36 overflow-hidden rounded-lg bg-white">
+            <Image
+              src="/logo.jpg"
+              alt="Beesup Australia"
+              fill
+              sizes="144px"
+              priority
+              className="scale-125 object-cover object-center transition group-hover:scale-130"
+            />
           </div>
         </Link>
 
@@ -97,8 +83,8 @@ export function Header() {
                 href={item.href}
                 className={`text-sm font-semibold uppercase tracking-wide transition ${
                   active
-                    ? "text-[#EE1243]"
-                    : "text-slate-700 hover:text-[#EE1243]"
+                    ? "text-[#C99A00]"
+                    : "text-slate-700 hover:text-[#C99A00]"
                 }`}
               >
                 {item.label}
@@ -111,7 +97,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => openQuote()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#EE1243] px-5 py-2.5 font-display text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#c80d37]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFBF04] px-5 py-2.5 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] shadow-sm transition hover:bg-[#d9ab00]"
           >
             Get a Quote
             <ArrowUpRight className="h-4 w-4" />
@@ -144,7 +130,7 @@ export function Header() {
                   onClick={() => setMobileOpen(false)}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold uppercase tracking-wide ${
                     active
-                      ? "bg-[#EE1243]/10 text-[#EE1243]"
+                      ? "bg-[#EFBF04]/10 text-[#C99A00]"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -158,7 +144,7 @@ export function Header() {
                 setMobileOpen(false);
                 openQuote();
               }}
-              className="mt-2 w-full rounded-lg bg-[#EE1243] py-3 font-display text-sm font-semibold uppercase tracking-wider text-white"
+              className="mt-2 w-full rounded-lg bg-[#EFBF04] py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14]"
             >
               Get a Quote
             </button>
@@ -166,7 +152,7 @@ export function Header() {
               href={SITE_INFO.phones.primaryHref}
               className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 py-2.5 text-sm font-semibold text-slate-800"
             >
-              <Phone className="h-4 w-4 text-[#EE1243]" />
+              <Phone className="h-4 w-4 text-[#C99A00]" />
               {SITE_INFO.phones.primary}
             </a>
           </nav>

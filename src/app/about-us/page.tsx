@@ -21,7 +21,7 @@ export default function AboutUsPage() {
             / <span className="text-[#EFBF04]">About Us</span>
           </div>
           <h1 className="mt-3 font-display text-4xl font-bold uppercase tracking-wide sm:text-5xl">
-            About <span className="text-[#EE1243]">Beesup Australia</span>
+            About <span className="text-[#C99A00]">Beesup Australia</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
             Your trusted car sales, rental, and Rent-to-Own partner in
@@ -34,7 +34,7 @@ export default function AboutUsPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
                 Your Trusted Car Sales &amp; Rental Partner
               </span>
               <h2 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide text-slate-900 sm:text-4xl">
@@ -56,7 +56,7 @@ export default function AboutUsPage() {
 
               <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EE1243]/10 text-[#EE1243]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFBF04]/10 text-[#C99A00]">
                     <UserCheck className="h-5 w-5" />
                   </div>
                   <div>
@@ -101,7 +101,7 @@ export default function AboutUsPage() {
                     key={loc.name}
                     className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
                   >
-                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#EE1243]">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#C99A00]">
                       <MapPin className="h-3.5 w-3.5" />
                       {loc.badge}
                     </span>
@@ -121,7 +121,7 @@ export default function AboutUsPage() {
       <section className="bg-slate-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#EE1243]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#C99A00]">
               <ShieldCheck className="h-4 w-4" />
               Simple. Fast. Flexible.
             </span>
@@ -137,10 +137,10 @@ export default function AboutUsPage() {
                 className="rounded-2xl border border-slate-200 bg-white p-6"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-4xl font-bold text-[#EE1243]/25">
+                  <span className="font-display text-4xl font-bold text-[#C99A00]/25">
                     {s.step}
                   </span>
-                  <CheckCircle2 className="h-5 w-5 text-[#EE1243]" />
+                  <CheckCircle2 className="h-5 w-5 text-[#C99A00]" />
                 </div>
                 <h3 className="mt-3 font-display text-xl font-bold uppercase text-slate-900">
                   {s.title}

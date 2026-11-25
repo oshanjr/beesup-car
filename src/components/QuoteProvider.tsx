@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState } from "react";
 import { X, CheckCircle2, Phone, MapPin } from "lucide-react";
-import { CARS } from "@/data/cars";
 import { SITE_INFO } from "@/data/site";
+import { useStore } from "./StoreProvider";
 
 interface QuoteContextValue {
   openQuote: (carTitle?: string, plan?: "Rent-to-Own" | "Rental" | "Buy Outright") => void;
@@ -18,6 +18,7 @@ export function useQuote() {
 }
 
 export function QuoteProvider({ children }: { children: React.ReactNode }) {
+  const { cars, addQuote } = useStore();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCar, setSelectedCar] = useState("");
   const [selectedPlan, setSelectedPlan] = useState<
@@ -42,6 +43,16 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    addQuote({
+      type: "Quote",
+      name,
+      phone,
+      email,
+      hub: selectedHub,
+      plan: selectedPlan,
+      carTitle: selectedCar || "General Enquiry",
+      notes,
+    });
     setSubmitted(true);
   };
 
@@ -90,7 +101,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <a
                     href={SITE_INFO.phones.primaryHref}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#EE1243] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c80d37]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#EFBF04] px-5 py-2.5 text-sm font-semibold text-[#0B0E14] transition hover:bg-[#d9ab00]"
                   >
                     <Phone className="h-4 w-4" />
                     Call {SITE_INFO.phones.primary}
@@ -132,7 +143,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Liam Robinson"
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EE1243] focus:ring-2 focus:ring-[#EE1243]/20"
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04] focus:ring-2 focus:ring-[#EFBF04]/20"
                       />
                     </div>
                     <div>
@@ -145,7 +156,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="04XX XXX XXX"
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EE1243] focus:ring-2 focus:ring-[#EE1243]/20"
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04] focus:ring-2 focus:ring-[#EFBF04]/20"
                       />
                     </div>
                   </div>
@@ -161,7 +172,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com.au"
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EE1243] focus:ring-2 focus:ring-[#EE1243]/20"
+                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04] focus:ring-2 focus:ring-[#EFBF04]/20"
                       />
                     </div>
                     <div>
@@ -173,7 +184,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                         <select
                           value={selectedHub}
                           onChange={(e) => setSelectedHub(e.target.value)}
-                          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-[#EE1243]"
+                          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-[#EFBF04]"
                         >
                           <option value="Dandenong VIC 3175">
                             Dandenong VIC 3175
@@ -201,7 +212,7 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                               | "Buy Outright"
                           )
                         }
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EE1243]"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04]"
                       >
                         <option value="Rent-to-Own">Rent-to-Own</option>
                         <option value="Rental">Short / Long-Term Rental</option>
@@ -215,10 +226,10 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                       <select
                         value={selectedCar}
                         onChange={(e) => setSelectedCar(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EE1243]"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04]"
                       >
                         <option value="">Any / Help Me Choose</option>
-                        {CARS.map((car) => (
+                        {cars.map((car) => (
                           <option key={car.slug} value={car.title}>
                             {car.title} (A${car.priceAud.toLocaleString("en-AU")})
                           </option>
@@ -236,13 +247,13 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Preferred test drive day, weekly budget, or questions..."
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[#EE1243] focus:ring-2 focus:ring-[#EE1243]/20"
+                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[#EFBF04] focus:ring-2 focus:ring-[#EFBF04]/20"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full rounded-lg bg-[#EE1243] py-3 font-display text-base font-semibold uppercase tracking-wider text-white transition hover:bg-[#c80d37]"
+                    className="w-full rounded-lg bg-[#EFBF04] py-3 font-display text-base font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00]"
                   >
                     Submit Quote Request
                   </button>

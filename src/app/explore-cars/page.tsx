@@ -4,10 +4,12 @@ import React, { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search, SlidersHorizontal, RotateCcw } from "lucide-react";
-import { BODY_TYPES, BRANDS, CARS } from "@/data/cars";
+import { BODY_TYPES, BRANDS, FUEL_TYPES } from "@/data/cars";
 import { CarCard } from "@/components/CarCard";
+import { useStore } from "@/components/StoreProvider";
 
 function ExploreCarsContent() {
+  const { cars } = useStore();
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState("");
@@ -19,9 +21,12 @@ function ExploreCarsContent() {
   const [bodyType, setBodyType] = useState(searchParams.get("bodyType") ?? "");
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
+  const [fuelType, setFuelType] = useState("");
+  const [maxWeekly, setMaxWeekly] = useState("");
+  const [rideshareOnly, setRideshareOnly] = useState(false);
 
   const filteredCars = useMemo(() => {
-    return CARS.filter((car) => {
+    return cars.filter((car) => {
       if (
         query &&
         !`${car.title} ${car.brand} ${car.model} ${car.bodyType}`
@@ -35,10 +40,25 @@ function ExploreCarsContent() {
       if (brand && car.brand !== brand) return false;
       if (bodyType && car.bodyType !== bodyType) return false;
       if (category && car.category !== category) return false;
+      if (fuelType && car.fuelType !== fuelType) return false;
       if (maxPrice && car.priceAud > Number(maxPrice)) return false;
+      if (maxWeekly && car.weeklyRentToOwnAud > Number(maxWeekly)) return false;
+      if (rideshareOnly && !car.rideshareApproved) return false;
       return true;
     });
-  }, [query, condition, location, brand, bodyType, category, maxPrice]);
+  }, [
+    cars,
+    query,
+    condition,
+    location,
+    brand,
+    bodyType,
+    category,
+    fuelType,
+    maxPrice,
+    maxWeekly,
+    rideshareOnly,
+  ]);
 
   const resetFilters = () => {
     setQuery("");
@@ -47,7 +67,10 @@ function ExploreCarsContent() {
     setBrand("");
     setBodyType("");
     setCategory("");
+    setFuelType("");
     setMaxPrice("");
+    setMaxWeekly("");
+    setRideshareOnly(false);
   };
 
   return (
@@ -61,11 +84,11 @@ function ExploreCarsContent() {
             / <span className="text-[#EFBF04]">Explore Cars</span>
           </div>
           <h1 className="mt-3 font-display text-4xl font-bold uppercase tracking-wide sm:text-5xl">
-            Explore Melbourne <span className="text-[#EE1243]">Vehicles</span>
+            Explore Melbourne <span className="text-[#C99A00]">Vehicles</span>
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
-            Available for outright purchase, flexible rental, or Rent-to-Own at
-            our Dandenong and Wyndham Vale hubs.
+            Filter by weekly Rent-to-Own budget, powertrain, body type, or
+            Uber/DiDi rideshare eligibility across Dandenong and Wyndham Vale.
           </p>
         </div>
       </section>
@@ -76,37 +99,37 @@ function ExploreCarsContent() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-slate-900">
-                <SlidersHorizontal className="h-4 w-4 text-[#EE1243]" />
+                <SlidersHorizontal className="h-4 w-4 text-[#C99A00]" />
                 Filter Inventory ({filteredCars.length} vehicles)
               </div>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-[#EE1243]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-[#C99A00]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset Filters
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-              <div className="relative lg:col-span-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search make, model, year..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none focus:border-[#EE1243]"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none focus:border-[#EFBF04]"
                 />
               </div>
 
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EE1243]"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
               >
-                <option value="">All Hubs</option>
+                <option value="">All Melbourne Hubs</option>
                 <option value="Dandenong VIC">Dandenong VIC</option>
                 <option value="Wyndham Vale VIC">Wyndham Vale VIC</option>
               </select>
@@ -114,7 +137,7 @@ function ExploreCarsContent() {
               <select
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EE1243]"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
               >
                 <option value="">All Brands</option>
                 {BRANDS.map((b) => (
@@ -127,7 +150,7 @@ function ExploreCarsContent() {
               <select
                 value={bodyType}
                 onChange={(e) => setBodyType(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EE1243]"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
               >
                 <option value="">All Body Types</option>
                 {BODY_TYPES.map((t) => (
@@ -138,15 +161,49 @@ function ExploreCarsContent() {
               </select>
 
               <select
+                value={fuelType}
+                onChange={(e) => setFuelType(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
+              >
+                <option value="">All Powertrains</option>
+                {FUEL_TYPES.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={maxWeekly}
+                onChange={(e) => setMaxWeekly(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
+              >
+                <option value="">Any Weekly Budget</option>
+                <option value="120">Up to A$120 / week</option>
+                <option value="200">Up to A$200 / week</option>
+                <option value="275">Up to A$275 / week</option>
+              </select>
+
+              <select
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EE1243]"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#EFBF04]"
               >
-                <option value="">Any Price (AUD)</option>
+                <option value="">Any Outright Price</option>
                 <option value="12000">Under A$12,000</option>
                 <option value="25000">Under A$25,000</option>
                 <option value="35000">Under A$35,000</option>
               </select>
+
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={rideshareOnly}
+                  onChange={(e) => setRideshareOnly(e.target.checked)}
+                  className="h-4 w-4 accent-[#C99A00]"
+                />
+                Uber / DiDi Approved
+              </label>
             </div>
           </div>
 
@@ -162,7 +219,7 @@ function ExploreCarsContent() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 rounded-xl bg-[#EE1243] px-6 py-2.5 text-sm font-semibold text-white"
+                className="mt-5 rounded-xl bg-[#EFBF04] px-6 py-2.5 text-sm font-semibold text-[#0B0E14]"
               >
                 Show All Vehicles
               </button>

@@ -9,7 +9,7 @@ export function AboutQuoteButton() {
     <button
       type="button"
       onClick={() => openQuote()}
-      className="rounded-xl bg-[#EE1243] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#c80d37]"
+      className="rounded-xl bg-[#EFBF04] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00]"
     >
       Get a Quote
     </button>
