@@ -101,7 +101,7 @@ export function CarCard({ car }: { car: Car }) {
 
         <Link
           href={`/cars/${car.slug}`}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B0E14] py-2.5 text-xs font-bold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#EFBF04]"
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B0E14] py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#EFBF04] hover:text-[#0B0E14]"
         >
           More Detail
           <ArrowRight className="h-3.5 w-3.5" />

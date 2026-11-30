@@ -95,7 +95,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/about-us"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B0E14] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#EFBF04]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B0E14] px-6 py-3 font-display text-sm font-semibold uppercase tracking-wider text-white transition hover:bg-[#EFBF04] hover:text-[#0B0E14]"
                 >
                   About Beesup Australia
                   <ArrowRight className="h-4 w-4" />
@@ -120,7 +120,11 @@ export default function HomePage() {
                   </div>
                   <div
                     className={`mt-2 text-xs font-bold uppercase tracking-wider ${
-                      idx === 0 || idx === 3 ? "text-white/85" : "text-slate-500"
+                      idx === 0
+                        ? "text-[#0B0E14]/80"
+                        : idx === 3
+                          ? "text-white/85"
+                          : "text-slate-500"
                     }`}
                   >
                     {stat.label}
