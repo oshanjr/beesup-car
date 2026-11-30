@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Calculator, Check, X, ArrowRight, ShieldCheck } from "lucide-react";
-import { CARS, type Car } from "@/data/cars";
+import type { Car } from "@/data/cars";
 import { useStore } from "./StoreProvider";
 
 const TERMS = [12, 24, 36, 48] as const;
@@ -21,15 +21,33 @@ export function RentVsOwnCalculator({
     [cars]
   );
   const [selectedSlug, setSelectedSlug] = useState(
-    initialCar?.slug ?? availableCars[0]?.slug ?? CARS[0].slug
+    initialCar?.slug ?? ""
   );
   const [months, setMonths] = useState<(typeof TERMS)[number]>(36);
   const [deposit, setDeposit] = useState(initialCar?.depositAud ?? 1500);
 
   const car = useMemo(
-    () => cars.find((c) => c.slug === selectedSlug) ?? availableCars[0] ?? CARS[0],
-    [cars, selectedSlug, availableCars]
+    () =>
+      availableCars.find((c) => c.slug === selectedSlug) ??
+      availableCars[0] ??
+      initialCar,
+    [availableCars, selectedSlug, initialCar]
   );
+
+  if (!car) {
+    return (
+      <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <Calculator className="mx-auto h-8 w-8 text-[#C99A00]" />
+        <h2 className="mt-3 font-display text-2xl font-bold uppercase text-slate-900">
+          Rent-to-Own Financial Estimator
+        </h2>
+        <p className="mt-2 text-sm text-slate-500">
+          No vehicles are currently available in inventory. Add a vehicle in the
+          Admin Panel to calculate repayments.
+        </p>
+      </div>
+    );
+  }
 
   const weeks = Math.round((months / 12) * 52);
   // Estimated Rent-to-Own weekly payment factoring vehicle price, deposit, and term
@@ -41,9 +59,9 @@ export function RentVsOwnCalculator({
   const weeklyRental = car.weeklyRentalAud;
   const residualPayout = months <= 24 ? Math.round(car.priceAud * 0.12) : 0;
 
-  const applyHref = `/apply?car=${encodeURIComponent(
+  const applyHref = `/cars/${encodeURIComponent(
     car.slug
-  )}&term=${months}&deposit=${deposit}&plan=Rent-to-Own`;
+  )}?plan=Rent-to-Own&term=${months}&deposit=${deposit}#apply`;
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -70,9 +88,9 @@ export function RentVsOwnCalculator({
               Select Vehicle
             </label>
             <select
-              value={selectedSlug}
+              value={car.slug}
               onChange={(e) => {
-                const next = CARS.find((c) => c.slug === e.target.value);
+                const next = availableCars.find((c) => c.slug === e.target.value);
                 setSelectedSlug(e.target.value);
                 if (next) setDeposit(next.depositAud);
               }}
@@ -174,7 +192,7 @@ export function RentVsOwnCalculator({
             </ul>
           </div>
           <Link
-            href={`/apply?car=${encodeURIComponent(car.slug)}&plan=Rental`}
+            href={`/cars/${encodeURIComponent(car.slug)}?plan=Rental#apply`}
             className="mt-6 block w-full rounded-xl border border-slate-300 bg-white py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-800 transition hover:border-[#0B0E14] hover:bg-[#0B0E14] hover:text-white"
           >
             Book Rental
@@ -270,7 +288,7 @@ export function RentVsOwnCalculator({
             </ul>
           </div>
           <Link
-            href={`/apply?car=${encodeURIComponent(car.slug)}&plan=Buy+Outright`}
+            href={`/cars/${encodeURIComponent(car.slug)}?plan=Buy+Outright#apply`}
             className="mt-6 block w-full rounded-xl bg-[#0B0E14] py-3 text-center text-xs font-bold uppercase tracking-wider text-white transition hover:bg-slate-800"
           >
             Reserve &amp; Buy

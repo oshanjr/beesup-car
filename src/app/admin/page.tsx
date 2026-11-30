@@ -11,7 +11,6 @@ import {
   FileEdit,
   Plus,
   Trash2,
-  RotateCcw,
   ExternalLink,
   AlertTriangle,
   CheckCircle2,
@@ -19,6 +18,7 @@ import {
   Menu,
   X,
   Wrench,
+  Pencil,
 } from "lucide-react";
 import {
   useStore,
@@ -26,7 +26,14 @@ import {
   type QuoteRecord,
   type ServiceAlert,
 } from "@/components/StoreProvider";
-import type { AvailabilityStatus, BodyType, Car, FuelType } from "@/data/cars";
+import type {
+  AvailabilityStatus,
+  BodyType,
+  Car,
+  CarCategory,
+  CarCondition,
+  FuelType,
+} from "@/data/cars";
 
 type AdminTab =
   | "overview"
@@ -50,96 +57,254 @@ export default function AdminPanelPage() {
     updateApplicationStatus,
     updateQuoteStatus,
     updateServiceAlertStatus,
-    resetAllData,
   } = useStore();
 
   const [authed, setAuthed] = useState(false);
-  const [pin, setPin] = useState("");
-  const [pinError, setPinError] = useState("");
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
   const [tab, setTab] = useState<AdminTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [savedBanner, setSavedBanner] = useState("");
 
-  // Add vehicle form state
+  React.useEffect(() => {
+    fetch("/api/admin/session")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data?.admin) {
+          setAuthed(true);
+          setAdminEmail(data.admin.email);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCheckingSession(false));
+  }, []);
+
+  // Add / Edit vehicle form state
   const [showAddCar, setShowAddCar] = useState(false);
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newBrand, setNewBrand] = useState("Toyota");
+  const [newModel, setNewModel] = useState("");
   const [newYear, setNewYear] = useState("2021");
   const [newBody, setNewBody] = useState<BodyType>("Sedan");
+  const [newCondition, setNewCondition] = useState<CarCondition>("New Arrival");
+  const [newCategory, setNewCategory] = useState<CarCategory>("Daily Drivers");
+  const [newTransmission, setNewTransmission] = useState<"Automatic" | "Manual">("Automatic");
+  const [newDrivetrain, setNewDrivetrain] = useState<"2WD" | "4WD" | "AWD" | "FWD">("FWD");
   const [newFuel, setNewFuel] = useState<FuelType>("Hybrid");
+  const [newOdometer, setNewOdometer] = useState("55000");
   const [newHub, setNewHub] = useState<"Dandenong VIC" | "Wyndham Vale VIC">(
     "Dandenong VIC"
   );
   const [newPrice, setNewPrice] = useState("24900");
   const [newWeeklyRto, setNewWeeklyRto] = useState("215");
+  const [newWeeklyRental, setNewWeeklyRental] = useState("180");
+  const [newDeposit, setNewDeposit] = useState("1200");
+  const [newImage, setNewImage] = useState(
+    "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80"
+  );
+  const [newGallery, setNewGallery] = useState("");
+  const [newFeatures, setNewFeatures] = useState(
+    "4 Doors, 5 Seats, Reverse Camera, Bluetooth, VicRoads RWC"
+  );
+  const [newInspectionCert, setNewInspectionCert] = useState("VIC-RWC-2026-9001");
+  const [newSummary, setNewSummary] = useState("");
+  const [newHighlights, setNewHighlights] = useState(
+    "100-Point Beesup mechanical inspection passed\nVicRoads registration ready\nFlexible Rent-to-Own & Rental options"
+  );
   const [newRideshare, setNewRideshare] = useState(true);
+  const [newFeatured, setNewFeatured] = useState(true);
 
   const flashSaved = (msg: string) => {
     setSavedBanner(msg);
     setTimeout(() => setSavedBanner(""), 3000);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin === "2026" || pin.toLowerCase() === "beesup") {
-      setAuthed(true);
-      setPinError("");
-    } else {
-      setPinError("Invalid staff PIN. Use demo PIN: 2026");
+    setAuthError("");
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.error || "Invalid email or password.");
+      } else {
+        setAuthed(true);
+        setAdminEmail(data.admin?.email ?? email);
+        setPassword("");
+      }
+    } catch {
+      setAuthError("Network error while signing in.");
+    } finally {
+      setLoggingIn(false);
     }
   };
 
-  const handleAddVehicle = (e: React.FormEvent) => {
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+    setAuthed(false);
+    setAdminEmail("");
+  };
+
+  const startEditVehicle = (car: Car) => {
+    setEditingSlug(car.slug);
+    setNewTitle(car.title);
+    setNewBrand(car.brand);
+    setNewModel(car.model);
+    setNewYear(String(car.year));
+    setNewBody(car.bodyType);
+    setNewCondition(car.condition);
+    setNewCategory(car.category);
+    setNewTransmission(car.transmission);
+    setNewDrivetrain(car.drivetrain);
+    setNewFuel(car.fuelType);
+    setNewOdometer(String(car.odometerKm));
+    setNewHub(car.location);
+    setNewPrice(String(car.priceAud));
+    setNewWeeklyRto(String(car.weeklyRentToOwnAud));
+    setNewWeeklyRental(String(car.weeklyRentalAud));
+    setNewDeposit(String(car.depositAud));
+    setNewImage(car.image);
+    setNewGallery((car.gallery ?? []).join(", "));
+    setNewFeatures((car.features ?? []).join(", "));
+    setNewInspectionCert(car.inspectionCert);
+    setNewSummary(car.summary);
+    setNewHighlights((car.highlights ?? []).join("\n"));
+    setNewRideshare(car.rideshareApproved);
+    setNewFeatured(car.featured);
+    setShowAddCar(true);
+  };
+
+  const resetVehicleForm = () => {
+    setEditingSlug(null);
+    setNewTitle("");
+    setNewModel("");
+    setNewSummary("");
+    setNewGallery("");
+    setShowAddCar(false);
+  };
+
+  const handleSaveVehicle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
+
+    const price = Number(newPrice) || 20000;
+    const rto = Number(newWeeklyRto) || 195;
+    const rental = Number(newWeeklyRental) || Math.max(85, rto - 35);
+    const deposit = Number(newDeposit) || 1200;
+    const primaryImage =
+      newImage.trim() ||
+      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80";
+    const parsedGallery = newGallery
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const gallery =
+      parsedGallery.length > 0
+        ? Array.from(new Set([primaryImage, ...parsedGallery]))
+        : [primaryImage];
+    const features = newFeatures
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const highlights = newHighlights
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (editingSlug) {
+      updateCar(editingSlug, {
+        title: newTitle.trim(),
+        brand: newBrand.trim(),
+        model: newModel.trim() || newTitle.trim(),
+        year: Number(newYear) || 2021,
+        bodyType: newBody,
+        condition: newCondition,
+        category: newCategory,
+        rideshareApproved: newRideshare,
+        transmission: newTransmission,
+        drivetrain: newDrivetrain,
+        fuelType: newFuel,
+        odometerKm: Number(newOdometer) || 0,
+        location: newHub,
+        priceAud: price,
+        weeklyRentToOwnAud: rto,
+        weeklyRentalAud: rental,
+        depositAud: deposit,
+        featured: newFeatured,
+        image: primaryImage,
+        gallery,
+        features,
+        inspectionCert: newInspectionCert.trim() || "VIC-RWC-2026",
+        summary:
+          newSummary.trim() ||
+          `${newTitle.trim()} available now at Beesup ${newHub}.`,
+        highlights,
+      });
+      flashSaved(`Updated "${newTitle.trim()}" in live inventory.`);
+      resetVehicleForm();
+      return;
+    }
+
     const slug = `${newTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "")}-${Date.now().toString().slice(-4)}`;
-    const price = Number(newPrice) || 20000;
-    const rto = Number(newWeeklyRto) || 195;
 
     const car: Car = {
       slug,
       title: newTitle.trim(),
-      brand: newBrand,
-      model: newTitle.trim(),
+      brand: newBrand.trim(),
+      model: newModel.trim() || newTitle.trim(),
       year: Number(newYear) || 2021,
       bodyType: newBody,
-      condition: "New Arrival",
-      category: newRideshare ? "Daily Drivers" : "SUVs",
+      condition: newCondition,
+      category: newCategory,
       availability: "Available",
       rideshareApproved: newRideshare,
-      transmission: "Automatic",
-      drivetrain: "FWD",
+      transmission: newTransmission,
+      drivetrain: newDrivetrain,
       fuelType: newFuel,
-      odometerKm: 55000,
+      odometerKm: Number(newOdometer) || 55000,
       location: newHub,
       priceAud: price,
       weeklyRentToOwnAud: rto,
-      weeklyRentalAud: Math.max(85, rto - 35),
-      depositAud: 1200,
-      featured: true,
-      image:
-        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
-      gallery: [
-        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80",
-      ],
-      features: ["Reverse Camera", "Bluetooth", "VicRoads RWC"],
-      inspectionCert: `VIC-RWC-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-      summary: `${newTitle.trim()} available now at Beesup ${newHub}.`,
-      highlights: [
-        "100-Point Beesup mechanical inspection passed",
-        "VicRoads registration ready",
-        "Flexible Rent-to-Own & Rental options",
-      ],
+      weeklyRentalAud: rental,
+      depositAud: deposit,
+      featured: newFeatured,
+      image: primaryImage,
+      gallery,
+      features,
+      inspectionCert:
+        newInspectionCert.trim() ||
+        `VIC-RWC-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      summary:
+        newSummary.trim() ||
+        `${newTitle.trim()} available now at Beesup ${newHub}.`,
+      highlights,
     };
 
     addCar(car);
-    setNewTitle("");
-    setShowAddCar(false);
     flashSaved(`Added "${car.title}" to live inventory.`);
+    resetVehicleForm();
   };
+
+  if (checkingSession) {
+    return (
+      <section className="flex min-h-screen items-center justify-center bg-[#0B0E14] text-sm text-slate-300">
+        Checking admin session...
+      </section>
+    );
+  }
 
   if (!authed) {
     return (
@@ -158,39 +323,47 @@ export default function AdminPanelPage() {
             Admin Dashboard
           </h1>
           <p className="mt-1 text-center text-sm text-slate-500">
-            Fleet, Applications, Leads &amp; Content Management (Australia)
+            Sign in with your Beesup Admin account
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                Staff PIN
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your admin email"
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#EFBF04]"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Password
               </label>
               <input
                 type="password"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter PIN (Demo: 2026)"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
                 className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#EFBF04]"
               />
-              {pinError && (
+              {authError && (
                 <p className="mt-1.5 text-xs font-medium text-[#C99A00]">
-                  {pinError}
+                  {authError}
                 </p>
               )}
             </div>
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#EFBF04] py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00]"
+              disabled={loggingIn}
+              className="w-full rounded-xl bg-[#EFBF04] py-3 font-display text-sm font-semibold uppercase tracking-wider text-[#0B0E14] transition hover:bg-[#d9ab00] disabled:opacity-60"
             >
-              Sign In to Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthed(true)}
-              className="w-full rounded-xl border border-slate-300 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              One-Click Demo Staff Sign-In
+              {loggingIn ? "Signing In..." : "Sign In to Dashboard"}
             </button>
             <Link
               href="/"
@@ -314,22 +487,11 @@ export default function AdminPanelPage() {
         </Link>
         <button
           type="button"
-          onClick={() => {
-            resetAllData();
-            flashSaved("All inventory, leads, and CMS content reset to defaults.");
-          }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-800 py-2.5 text-xs font-semibold text-slate-400 transition hover:border-amber-400 hover:text-amber-300"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Demo Data
-        </button>
-        <button
-          type="button"
-          onClick={() => setAuthed(false)}
+          onClick={handleLogout}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800/80 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-[#EFBF04] hover:text-[#0B0E14]"
         >
           <LogOut className="h-3.5 w-3.5" />
-          Sign Out
+          Sign Out ({adminEmail || "Admin"})
         </button>
         <p className="pt-1 text-center text-[11px] text-slate-500">
           Developed by{" "}
@@ -389,7 +551,7 @@ export default function AdminPanelPage() {
 
           <div className="flex items-center gap-3">
             <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 sm:inline-block">
-              Store Synced
+              PostgreSQL Live
             </span>
             <button
               type="button"
@@ -546,11 +708,13 @@ export default function AdminPanelPage() {
             <div className="space-y-6">
               {showAddCar && (
                 <form
-                  onSubmit={handleAddVehicle}
+                  onSubmit={handleSaveVehicle}
                   className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
                   <h3 className="font-display text-lg font-bold uppercase text-slate-900">
-                    Add Vehicle to Melbourne Inventory
+                    {editingSlug
+                      ? "Edit Vehicle Details"
+                      : "Add Vehicle to Melbourne Inventory"}
                   </h3>
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <input
@@ -558,14 +722,21 @@ export default function AdminPanelPage() {
                       required
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="Vehicle Title (e.g. Honda Civic 2020)"
+                      placeholder="Vehicle Title (e.g. Honda Civic 2020) *"
                       className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#EFBF04]"
                     />
                     <input
                       type="text"
                       value={newBrand}
                       onChange={(e) => setNewBrand(e.target.value)}
-                      placeholder="Brand"
+                      placeholder="Brand (e.g. Toyota)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#EFBF04]"
+                    />
+                    <input
+                      type="text"
+                      value={newModel}
+                      onChange={(e) => setNewModel(e.target.value)}
+                      placeholder="Model Trim (e.g. Ascent Hybrid)"
                       className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#EFBF04]"
                     />
                     <input
@@ -598,6 +769,62 @@ export default function AdminPanelPage() {
                       <option value="EV">EV</option>
                     </select>
                     <select
+                      value={newTransmission}
+                      onChange={(e) =>
+                        setNewTransmission(
+                          e.target.value as "Automatic" | "Manual"
+                        )
+                      }
+                      className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                    >
+                      <option value="Automatic">Automatic</option>
+                      <option value="Manual">Manual</option>
+                    </select>
+                    <select
+                      value={newDrivetrain}
+                      onChange={(e) =>
+                        setNewDrivetrain(
+                          e.target.value as "2WD" | "4WD" | "AWD" | "FWD"
+                        )
+                      }
+                      className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                    >
+                      <option value="FWD">FWD</option>
+                      <option value="2WD">2WD</option>
+                      <option value="4WD">4WD</option>
+                      <option value="AWD">AWD</option>
+                    </select>
+                    <input
+                      type="number"
+                      value={newOdometer}
+                      onChange={(e) => setNewOdometer(e.target.value)}
+                      placeholder="Odometer (km)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <select
+                      value={newCondition}
+                      onChange={(e) =>
+                        setNewCondition(e.target.value as CarCondition)
+                      }
+                      className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                    >
+                      <option value="New Arrival">New Arrival</option>
+                      <option value="Used">Used</option>
+                    </select>
+                    <select
+                      value={newCategory}
+                      onChange={(e) =>
+                        setNewCategory(e.target.value as CarCategory)
+                      }
+                      className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                    >
+                      <option value="Daily Drivers">Daily Drivers</option>
+                      <option value="SUVs">SUVs</option>
+                      <option value="Student Cars">Student Cars</option>
+                      <option value="Luxury Cars">Luxury Cars</option>
+                      <option value="Commercial">Commercial</option>
+                    </select>
+                    <select
                       value={newHub}
                       onChange={(e) =>
                         setNewHub(
@@ -623,26 +850,97 @@ export default function AdminPanelPage() {
                       placeholder="Weekly Rent-to-Own (AUD)"
                       className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                     />
-                    <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium">
-                      <input
-                        type="checkbox"
-                        checked={newRideshare}
-                        onChange={(e) => setNewRideshare(e.target.checked)}
-                        className="h-4 w-4 accent-[#C99A00]"
-                      />
-                      Uber / DiDi Approved
-                    </label>
+                    <input
+                      type="number"
+                      value={newWeeklyRental}
+                      onChange={(e) => setNewWeeklyRental(e.target.value)}
+                      placeholder="Weekly Rental (AUD)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <input
+                      type="number"
+                      value={newDeposit}
+                      onChange={(e) => setNewDeposit(e.target.value)}
+                      placeholder="Deposit (AUD)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={newInspectionCert}
+                      onChange={(e) => setNewInspectionCert(e.target.value)}
+                      placeholder="Inspection Cert (e.g. VIC-RWC-2026-9001)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <div className="flex items-center gap-4 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-medium">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={newRideshare}
+                          onChange={(e) => setNewRideshare(e.target.checked)}
+                          className="h-4 w-4 accent-[#C99A00]"
+                        />
+                        Uber / DiDi
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={newFeatured}
+                          onChange={(e) => setNewFeatured(e.target.checked)}
+                          className="h-4 w-4 accent-[#C99A00]"
+                        />
+                        Featured
+                      </label>
+                    </div>
                   </div>
+
+                  <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <input
+                      type="url"
+                      value={newImage}
+                      onChange={(e) => setNewImage(e.target.value)}
+                      placeholder="Primary Image URL"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={newGallery}
+                      onChange={(e) => setNewGallery(e.target.value)}
+                      placeholder="Extra Gallery Image URLs (comma-separated)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={newFeatures}
+                      onChange={(e) => setNewFeatures(e.target.value)}
+                      placeholder="Features (comma-separated: 4 Doors, 5 Seats, Reverse Camera)"
+                      className="sm:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      value={newSummary}
+                      onChange={(e) => setNewSummary(e.target.value)}
+                      placeholder="Vehicle Description / Summary"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      value={newHighlights}
+                      onChange={(e) => setNewHighlights(e.target.value)}
+                      placeholder="Highlights (one per line)"
+                      className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                    />
+                  </div>
+
                   <div className="mt-4 flex gap-3">
                     <button
                       type="submit"
                       className="rounded-xl bg-[#EFBF04] px-5 py-2.5 text-xs font-bold uppercase text-[#0B0E14]"
                     >
-                      Save Vehicle
+                      {editingSlug ? "Update Vehicle" : "Save Vehicle"}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowAddCar(false)}
+                      onClick={resetVehicleForm}
                       className="rounded-xl border border-slate-300 px-5 py-2.5 text-xs font-bold uppercase text-slate-600"
                     >
                       Cancel
@@ -731,17 +1029,35 @@ export default function AdminPanelPage() {
                           />
                         </td>
                         <td className="px-4 py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              deleteCar(car.slug);
-                              flashSaved(`Removed ${car.title}.`);
-                            }}
-                            aria-label={`Delete ${car.title}`}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <Link
+                              href={`/cars/${car.slug}`}
+                              target="_blank"
+                              aria-label={`View ${car.title}`}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => startEditVehicle(car)}
+                              aria-label={`Edit ${car.title}`}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-amber-50 hover:text-[#C99A00]"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteCar(car.slug);
+                                flashSaved(`Removed ${car.title}.`);
+                              }}
+                              aria-label={`Delete ${car.title}`}
+                              className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

@@ -84,7 +84,7 @@ export function HeroWithSearch() {
               onClick={() => openQuote(undefined, "Rent-to-Own")}
               className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 font-display text-sm font-semibold uppercase tracking-wider text-white backdrop-blur transition hover:bg-white/20"
             >
-              Apply for Rent-to-Own
+              Get a Quick Quote
             </button>
           </div>
 

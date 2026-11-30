@@ -12,7 +12,6 @@ const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about-us" },
   { label: "Explore Cars", href: "/explore-cars" },
-  { label: "Apply Online", href: "/apply" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Car {
+  slug               String   @id
+  title              String
+  brand              String
+  model              String
+  year               Int
+  bodyType           String
+  condition          String
+  category           String
+  availability       String   @default("Available")
+  rideshareApproved  Boolean  @default(false)
+  transmission       String
+  drivetrain         String
+  fuelType           String
+  odometerKm         Int
+  location           String
+  priceAud           Int
+  originalPriceAud   Int?
+  weeklyRentToOwnAud Int
+  weeklyRentalAud    Int
+  depositAud         Int
+  featured           Boolean  @default(false)
+  image              String
+  gallery            String[]
+  features           String[]
+  inspectionCert     String
+  summary            String
+  highlights         String[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Application {
+  id             String   @id
+  createdAt      String
+  carSlug        String
+  carTitle       String
+  plan           String
+  termMonths     String
+  depositAud     String
+  hub            String
+  rideshareUse   String
+  fullName       String
+  email          String
+  mobile         String
+  suburb         String
+  licenceNumber  String
+  visaStatus     String
+  employmentType String
+  weeklyIncome   String
+  docsCount      Int
+  status         String   @default("Pending Review")
+}
+
+model Quote {
+  id        String @id
+  createdAt String
+  type      String
+  name      String
+  phone     String
+  email     String
+  hub       String
+  plan      String
+  carTitle  String
+  notes     String
+  status    String @default("New")
+}
+
+model ServiceAlert {
+  id        String @id
+  carTitle  String
+  hub       String
+  alertType String
+  dueDate   String
+  status    String @default("Due Soon")
+}
+
+model SiteContent {
+  id        String   @id @default("default")
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

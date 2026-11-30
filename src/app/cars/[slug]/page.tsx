@@ -1,6 +1,5 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -10,13 +9,44 @@ import {
   MapPin,
   Settings2,
   ShieldCheck,
+  Calendar,
+  Car as CarIcon,
 } from "lucide-react";
-import { CARS } from "@/data/cars";
-import { CarDetailActions } from "@/components/CarDetailActions";
+import { CARS, type Car } from "@/data/cars";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import { VehicleGallery } from "@/components/VehicleGallery";
+import { VehicleApplyForm } from "@/components/VehicleApplyForm";
 import { RentVsOwnCalculator } from "@/components/RentVsOwnCalculator";
+import { CarCard } from "@/components/CarCard";
 
-export function generateStaticParams() {
-  return CARS.map((car) => ({ slug: car.slug }));
+export const dynamic = "force-dynamic";
+
+async function loadCarAndRelated(slug: string): Promise<{
+  car: Car | null;
+  related: Car[];
+}> {
+  if (isDatabaseConfigured()) {
+    try {
+      const dbCar = await prisma.car.findUnique({ where: { slug } });
+      if (!dbCar) return { car: null, related: [] };
+      const dbRelated = await prisma.car.findMany({
+        where: { slug: { not: slug }, availability: { not: "Sold" } },
+        take: 3,
+        orderBy: { createdAt: "desc" },
+      });
+      return {
+        car: dbCar as unknown as Car,
+        related: dbRelated as unknown as Car[],
+      };
+    } catch {
+      // Fallback if DB is unreachable
+    }
+  }
+  const fallbackCar = CARS.find((c) => c.slug === slug) ?? null;
+  const fallbackRelated = CARS.filter(
+    (c) => c.slug !== slug && c.availability !== "Sold"
+  ).slice(0, 3);
+  return { car: fallbackCar, related: fallbackRelated };
 }
 
 export default async function CarDetailPage({
@@ -25,8 +55,16 @@ export default async function CarDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const car = CARS.find((c) => c.slug === slug);
+  const { car, related } = await loadCarAndRelated(slug);
   if (!car) notFound();
+
+  const galleryImages =
+    car.gallery && car.gallery.length > 0 ? car.gallery : [car.image];
+
+  const hubAddress =
+    car.location === "Wyndham Vale VIC"
+      ? "62 Fitzrovia Drive, Wyndham Vale VIC 3024"
+      : "2 Goldlang Street, Dandenong VIC 3175";
 
   return (
     <>
@@ -40,12 +78,25 @@ export default async function CarDetailPage({
             Back to Explore Cars
           </Link>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[#EFBF04] px-3 py-1 text-xs font-bold uppercase tracking-wider">
-              {car.condition}
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+                car.availability === "Available"
+                  ? "bg-emerald-600 text-white"
+                  : car.availability === "Reserved"
+                    ? "bg-amber-500 text-slate-950"
+                    : "bg-slate-700 text-white"
+              }`}
+            >
+              {car.availability}
             </span>
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200">
               {car.bodyType}
             </span>
+            {car.rideshareApproved && (
+              <span className="rounded-full bg-[#EFBF04] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0B0E14]">
+                Uber / DiDi Eligible
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 text-xs text-[#EFBF04]">
               <MapPin className="h-3.5 w-3.5" />
               {car.location}
@@ -59,18 +110,10 @@ export default async function CarDetailPage({
 
       <section className="bg-slate-50 py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {/* Left column */}
-            <div className="space-y-6 lg:col-span-2">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <Image
-                  src={car.image}
-                  alt={car.title}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 66vw"
-                  className="object-cover"
-                />
-              </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Left Column: Gallery, Overview, Specs, Location */}
+            <div className="space-y-6 lg:col-span-7">
+              <VehicleGallery title={car.title} images={galleryImages} />
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="font-display text-2xl font-bold uppercase text-slate-900">
@@ -80,7 +123,7 @@ export default async function CarDetailPage({
                   {car.summary}
                 </p>
 
-                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl bg-slate-50 p-3.5">
                     <Settings2 className="h-4 w-4 text-[#C99A00]" />
                     <div className="mt-1 text-xs text-slate-500">
@@ -113,20 +156,27 @@ export default async function CarDetailPage({
                       {car.odometerKm.toLocaleString("en-AU")} km
                     </div>
                   </div>
+                  <div className="rounded-xl bg-slate-50 p-3.5">
+                    <Calendar className="h-4 w-4 text-[#C99A00]" />
+                    <div className="mt-1 text-xs text-slate-500">Year</div>
+                    <div className="font-semibold text-slate-900">{car.year}</div>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3.5">
+                    <CarIcon className="h-4 w-4 text-[#C99A00]" />
+                    <div className="mt-1 text-xs text-slate-500">Body Type</div>
+                    <div className="font-semibold text-slate-900">
+                      {car.bodyType}
+                    </div>
+                  </div>
                 </div>
 
                 <h3 className="mt-8 font-display text-lg font-bold uppercase text-slate-900">
                   Features &amp; Mechanical Inspection
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
                     Cert: {car.inspectionCert}
                   </span>
-                  {car.rideshareApproved && (
-                    <span className="rounded-full bg-[#EFBF04]/20 px-3 py-1 text-xs font-bold text-amber-900">
-                      Uber / DiDi Eligible
-                    </span>
-                  )}
                   {car.features.map((feat) => (
                     <span
                       key={feat}
@@ -152,47 +202,34 @@ export default async function CarDetailPage({
                   ))}
                 </ul>
               </div>
+
+              {/* Melbourne Pickup Hub Card */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h3 className="font-display text-lg font-bold uppercase text-slate-900">
+                  Inspection &amp; Pickup Location
+                </h3>
+                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#C99A00]" />
+                  {hubAddress}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Mon–Fri: 9:00 AM – 6:00 PM AEST • Sat: 9:00 AM – 4:00 PM AEST
+                </p>
+              </div>
             </div>
 
-            {/* Right column pricing */}
-            <div>
-              <div className="sticky top-28 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Outright Drive-Away Price
-                </span>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-bold text-slate-900">
-                    A${car.priceAud.toLocaleString("en-AU")}
-                  </span>
-                  {car.originalPriceAud && (
-                    <span className="text-sm text-slate-400 line-through">
-                      A${car.originalPriceAud.toLocaleString("en-AU")}
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Rent-to-Own Plan</span>
-                    <span className="font-bold text-[#C99A00]">
-                      A${car.weeklyRentToOwnAud}/week
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-600">Standard Rental</span>
-                    <span className="font-bold text-slate-900">
-                      A${car.weeklyRentalAud}/week
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-                    <span className="text-slate-600">Typical Deposit</span>
-                    <span className="font-semibold text-slate-900">
-                      A${car.depositAud.toLocaleString("en-AU")}
-                    </span>
-                  </div>
-                </div>
-
-                <CarDetailActions carTitle={car.title} />
+            {/* Right Column: Sticky Pricing & Direct Application Form */}
+            <div className="lg:col-span-5">
+              <div className="sticky top-24">
+                <Suspense
+                  fallback={
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                      Loading application form...
+                    </div>
+                  }
+                >
+                  <VehicleApplyForm car={car} />
+                </Suspense>
               </div>
             </div>
           </div>
@@ -200,6 +237,19 @@ export default async function CarDetailPage({
           <div className="mt-10">
             <RentVsOwnCalculator initialCar={car} compact />
           </div>
+
+          {related.length > 0 && (
+            <div className="mt-14">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-slate-900">
+                More Available Vehicles in Melbourne
+              </h2>
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {related.map((item) => (
+                  <CarCard key={item.slug} car={item} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>

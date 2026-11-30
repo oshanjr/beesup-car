@@ -83,106 +83,11 @@ const DEFAULT_SITE_CONTENT: SiteContentState = {
   testimonials: SITE_INFO.testimonials.map((t) => ({ ...t })),
 };
 
-const INITIAL_APPLICATIONS: ApplicationRecord[] = [
-  {
-    id: "BSP-AU-482910",
-    createdAt: "2026-11-24",
-    carSlug: "toyota-camry-hybrid-2022",
-    carTitle: "Toyota Camry Hybrid 2022",
-    plan: "Rent-to-Own",
-    termMonths: "36",
-    depositAud: "1500",
-    hub: "Dandenong VIC 3175",
-    rideshareUse: "Rideshare (Uber / DiDi)",
-    fullName: "Arjun Patel",
-    email: "arjun.patel@example.com.au",
-    mobile: "0412 889 341",
-    suburb: "Clayton VIC 3168",
-    licenceNumber: "048291044",
-    visaStatus: "Temporary Work / Graduate Visa (485/482)",
-    employmentType: "Rideshare / Delivery ABN",
-    weeklyIncome: "1450",
-    docsCount: 4,
-    status: "ID Verified",
-  },
-  {
-    id: "BSP-AU-391042",
-    createdAt: "2026-11-23",
-    carSlug: "mitsubishi-lancer-es-sport-2015",
-    carTitle: "Mitsubishi Lancer ES Sport 2015",
-    plan: "Rent-to-Own",
-    termMonths: "24",
-    depositAud: "800",
-    hub: "Wyndham Vale VIC 3024",
-    rideshareUse: "Personal / Commuting",
-    fullName: "Chloe Nguyen",
-    email: "chloe.n@example.com.au",
-    mobile: "0433 190 772",
-    suburb: "Werribee VIC 3030",
-    licenceNumber: "039104211",
-    visaStatus: "Australian Citizen / PR",
-    employmentType: "Full-Time / Part-Time",
-    weeklyIncome: "1100",
-    docsCount: 3,
-    status: "Pending Review",
-  },
-];
+const INITIAL_APPLICATIONS: ApplicationRecord[] = [];
 
-const INITIAL_QUOTES: QuoteRecord[] = [
-  {
-    id: "QT-9012",
-    createdAt: "2026-11-25",
-    type: "Quote",
-    name: "Liam Robinson",
-    phone: "0422 510 884",
-    email: "liam.r@example.com.au",
-    hub: "Dandenong VIC 3175",
-    plan: "Buy Outright",
-    carTitle: "Toyota LandCruiser Prado 2013",
-    notes: "Interested in inspecting the Prado this Saturday morning.",
-    status: "New",
-  },
-  {
-    id: "QT-8988",
-    createdAt: "2026-11-24",
-    type: "Contact",
-    name: "Sarah Jenkins",
-    phone: "0408 312 665",
-    email: "sarah.j@example.com.au",
-    hub: "Wyndham Vale VIC 3024",
-    plan: "Rental",
-    carTitle: "Toyota Yaris 2008",
-    notes: "Looking for a 3-month student rental near Werribee.",
-    status: "Contacted",
-  },
-];
+const INITIAL_QUOTES: QuoteRecord[] = [];
 
-const INITIAL_ALERTS: ServiceAlert[] = [
-  {
-    id: "SRV-101",
-    carTitle: "Toyota Hiace 2010 LWB Manual",
-    hub: "Dandenong VIC",
-    alertType: "VicRoads Rego Renewal",
-    dueDate: "2026-12-10",
-    status: "Due Soon",
-  },
-  {
-    id: "SRV-102",
-    carTitle: "Toyota Camry Hybrid 2022",
-    hub: "Dandenong VIC",
-    alertType: "Routine Service",
-    dueDate: "2026-12-18",
-    status: "Scheduled",
-  },
-  {
-    id: "SRV-103",
-    carTitle: "Audi A5 Sedan 2010",
-    hub: "Dandenong VIC",
-    alertType: "RWC Inspection",
-    dueDate: "2026-12-02",
-    status: "Due Soon",
-  },
-];
+const INITIAL_ALERTS: ServiceAlert[] = [];
 
 interface StoreContextValue {
   cars: Car[];
@@ -213,7 +118,7 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 const STORAGE_KEY = "beesup_au_portal_v1";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [cars, setCars] = useState<Car[]>(CARS);
+  const [cars, setCars] = useState<Car[]>([]);
   const [siteContent, setSiteContent] =
     useState<SiteContentState>(DEFAULT_SITE_CONTENT);
   const [applications, setApplications] =
@@ -224,6 +129,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    let active = true;
     queueMicrotask(() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -243,6 +149,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setHydrated(true);
       }
     });
+
+    fetch("/api/store")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (!data?.connected) {
+          setCars((prev) => (prev.length === 0 ? CARS : prev));
+          return;
+        }
+        if (Array.isArray(data.cars)) setCars(data.cars);
+        if (data.siteContent) setSiteContent(data.siteContent);
+        if (Array.isArray(data.applications))
+          setApplications(data.applications);
+        if (Array.isArray(data.quotes)) setQuotes(data.quotes);
+        if (Array.isArray(data.serviceAlerts))
+          setServiceAlerts(data.serviceAlerts);
+      })
+      .catch(() => {
+        setCars((prev) => (prev.length === 0 ? CARS : prev));
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -263,62 +193,114 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [hydrated, cars, siteContent, applications, quotes, serviceAlerts]);
 
-  const addCar = (car: Car) => setCars((prev) => [car, ...prev]);
+  const addCar = (car: Car) => {
+    setCars((prev) => [car, ...prev]);
+    void fetch("/api/cars", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(car),
+    }).catch(() => {});
+  };
 
-  const updateCar = (slug: string, patch: Partial<Car>) =>
+  const updateCar = (slug: string, patch: Partial<Car>) => {
     setCars((prev) =>
       prev.map((c) => (c.slug === slug ? { ...c, ...patch } : c))
     );
+    void fetch(`/api/cars/${encodeURIComponent(slug)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    }).catch(() => {});
+  };
 
-  const deleteCar = (slug: string) =>
+  const deleteCar = (slug: string) => {
     setCars((prev) => prev.filter((c) => c.slug !== slug));
+    void fetch(`/api/cars/${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+    }).catch(() => {});
+  };
 
-  const updateSiteContent = (patch: Partial<SiteContentState>) =>
-    setSiteContent((prev) => ({ ...prev, ...patch }));
+  const updateSiteContent = (patch: Partial<SiteContentState>) => {
+    setSiteContent((prev) => {
+      const next = { ...prev, ...patch };
+      void fetch("/api/site-content", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      }).catch(() => {});
+      return next;
+    });
+  };
 
   const addApplication = (
     app: Omit<ApplicationRecord, "createdAt" | "status">
-  ) =>
-    setApplications((prev) => [
-      {
-        ...app,
-        createdAt: new Date().toISOString().slice(0, 10),
-        status: "Pending Review",
-      },
-      ...prev,
-    ]);
+  ) => {
+    const record: ApplicationRecord = {
+      ...app,
+      createdAt: new Date().toISOString().slice(0, 10),
+      status: "Pending Review",
+    };
+    setApplications((prev) => [record, ...prev]);
+    void fetch("/api/applications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record),
+    }).catch(() => {});
+  };
 
   const updateApplicationStatus = (
     id: string,
     status: ApplicationRecord["status"]
-  ) =>
+  ) => {
     setApplications((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status } : a))
     );
+    void fetch(`/api/applications/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).catch(() => {});
+  };
 
-  const addQuote = (q: Omit<QuoteRecord, "id" | "createdAt" | "status">) =>
-    setQuotes((prev) => [
-      {
-        ...q,
-        id: `QT-${Math.floor(1000 + Math.random() * 9000)}`,
-        createdAt: new Date().toISOString().slice(0, 10),
-        status: "New",
-      },
-      ...prev,
-    ]);
+  const addQuote = (q: Omit<QuoteRecord, "id" | "createdAt" | "status">) => {
+    const record: QuoteRecord = {
+      ...q,
+      id: `QT-${Math.floor(1000 + Math.random() * 9000)}`,
+      createdAt: new Date().toISOString().slice(0, 10),
+      status: "New",
+    };
+    setQuotes((prev) => [record, ...prev]);
+    void fetch("/api/quotes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record),
+    }).catch(() => {});
+  };
 
-  const updateQuoteStatus = (id: string, status: QuoteRecord["status"]) =>
+  const updateQuoteStatus = (id: string, status: QuoteRecord["status"]) => {
     setQuotes((prev) =>
       prev.map((q) => (q.id === id ? { ...q, status } : q))
     );
+    void fetch(`/api/quotes/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).catch(() => {});
+  };
 
   const updateServiceAlertStatus = (
     id: string,
     status: ServiceAlert["status"]
-  ) =>
+  ) => {
     setServiceAlerts((prev) =>
       prev.map((s) => (s.id === id ? { ...s, status } : s))
     );
+    void fetch(`/api/service-alerts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).catch(() => {});
+  };
 
   const resetAllData = () => {
     setCars(CARS);
